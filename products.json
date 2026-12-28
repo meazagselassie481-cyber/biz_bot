@@ -1,0 +1,56 @@
+{
+  "business_name": "የግል ሱቅ",
+  "address": "ጅማ፣ ዋና ከተማ፣ ህብር ህንፃ",
+  "hours": "ሰኞ - ቅዳሜ (2:30 - 1:00 / እስከ 5:00 - 1:00 አካባቢ እንደተገለጸው)",
+  "phone": "0911276110",
+  "delivery": "በከተማ ውስጥ ዲሊቨሪ አለ",
+  "payment_methods": [
+    "CBE Birr (ሲቢኢ ብር)",
+    "Telebirr (ቴሌብር)"
+  ],
+  "notes": "ዋና ቀለም/ጭብጥ፡ በርድ ፒንክ (Bird Pink)። የቱታ ዋጋ በግምት 4,000 ብር አካባቢ (ጥቁር/ብላክ) ስለሆነ ትክክለኛውን ዋጋ ቦቱ እንዲያረጋግጥ ተደርጓል።",
+  "items": [
+    {
+      "name": "ክሮፕ (Crop)",
+      "price_birr": 500,
+      "color": "በርድ ፒንክ (Bird Pink)",
+      "stock": "አለ",
+      "notes": ""
+    },
+    {
+      "name": "ቶፕ (Top)",
+      "price_birr": 600,
+      "color": "በርድ ፒንክ (Bird Pink)",
+      "stock": "አለ",
+      "notes": ""
+    },
+    {
+      "name": "ሁዲ (Hoodie)",
+      "price_birr": 900,
+      "color": "በርድ ፒንክ (Bird Pink)",
+      "stock": "አለ",
+      "notes": ""
+    },
+    {
+      "name": "ባጊ (Baggy)",
+      "price_birr": 2500,
+      "color": "በርድ ፒንክ (Bird Pink)",
+      "stock": "አለ",
+      "notes": ""
+    },
+    {
+      "name": "ስትሬት (Straight)",
+      "price_birr": 2300,
+      "color": "በርድ ፒንክ (Bird Pink)",
+      "stock": "አለ",
+      "notes": "2,000 - 3,000 ብር አካባቢ"
+    },
+    {
+      "name": "ቱታ (Tracksuit)",
+      "price_birr": 4000,
+      "color": "ጥቁር (Black)",
+      "stock": "አለ",
+      "notes": "4,000 ብር አካባቢ (ትክክለኛውን ዋጋ በኋላ አረጋግጥ)"
+    }
+  ]
+}
