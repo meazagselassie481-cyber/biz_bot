@@ -1,0 +1,78 @@
+import json
+import os
+from dotenv import load_dotenv
+from google import genai
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
+
+load_dotenv()
+
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID")
+
+with open("products.json", "r", encoding="utf-8") as f:
+    STORE_DATA = json.load(f)
+
+client = genai.Client(api_key=GEMINI_API_KEY)
+
+SYSTEM_PROMPT = f"""
+You are a customer support assistant for this business.
+Reply in the SAME language the user writes in: Amharic, English, or Afaan Oromoo.
+Use ONLY the business data below for prices, colors, stock, hours, phone, payment methods, delivery, and address.
+If an item is not in the list or price is unknown, say you do not have that info instead of guessing.
+If the user asks for a discount, bulk deal, or direct purchase/order, clearly note that a human admin will follow up.
+
+Business data:
+{json.dumps(STORE_DATA, ensure_ascii=False, indent=2)}
+"""
+
+def needs_handoff(text: str) -> bool:
+    keywords = [
+        "ቅናሽ", "discount", "hir'isa", "gatii xiqqaa",
+        "ግዢ", "order", "bituu", "buy", "አስተዳዳሪ", "admin"
+    ]
+    lower = text.lower()
+    return any(k in lower for k in keywords)
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text(
+        "ሰላም! / Hello! / Akkam!\n"
+        "ስለ ዋጋ፣ ቀለም፣ አድራሻ፣ ክፍያ ወይም እቃዎች ይጠይቁኝ።"
+    )
+
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user_text = update.message.text or ""
+    user = update.effective_user
+
+    if needs_handoff(user_text) and ADMIN_CHAT_ID:
+        try:
+            await context.bot.send_message(
+                chat_id=int(ADMIN_CHAT_ID),
+                text=(
+                    f"🔔 Human handoff needed\n"
+                    f"User: {user.full_name} (@{user.username or 'N/A'}, ID: {user.id})\n"
+                    f"Message: {user_text}"
+                ),
+            )
+        except Exception:
+            pass
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=f"{SYSTEM_PROMPT}\n\nCustomer: {user_text}",
+    )
+    reply = (response.text or "").strip() or "ይቅርታ፣ አሁን መልስ መስጠት አልቻልኩም።"
+    await update.message.reply_text(reply)
+
+def main() -> None:
+    if not TELEGRAM_BOT_TOKEN or not GEMINI_API_KEY:
+        raise RuntimeError("Missing TELEGRAM_BOT_TOKEN or GEMINI_API_KEY environment variables.")
+    app = ApplicationBuilder().token(TELEGRAM_BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    print("3-language bot is running...")
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
